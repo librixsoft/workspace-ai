@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partículas - Download App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-secondary: #12121a;
+      --fg: #e0e0e8;
+      --muted: #6b6b80;
+      --accent: #00ff88;
+      --accent-dim: rgba(0, 255, 136, 0.15);
+      --card: rgba(18, 18, 26, 0.8);
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .header {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent), #00cc6a);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--bg);
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+    }
+
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    .main {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      padding: 20px;
+    }
+
+    .section {
+      text-align: center;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 48px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .download-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-download {
+      position: relative;
+      padding: 16px 32px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .btn-download::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+    }
+
+    .btn-download:hover::before {
+      opacity: 1;
+    }
+
+    .btn-mac {
+      background: linear-gradient(135deg, #1d1d2a, #2a2a3a);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .btn-mac::before {
+      background: linear-gradient(135deg, #60a5fa, #93c5fd);
+    }
+
+    .btn-mac:hover {
+      background: linear-gradient(135deg, #60a5fa, #93c5fd);
+      color: var(--bg);
+    }
+
+    .btn-windows {
+      background: linear-gradient(135deg, #2d2d3a, #3a3a4a);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .btn-windows::before {
+      background: linear-gradient(135deg, #ff6b6b, #ff8c42);
+    }
+
+    .btn-windows:hover {
+      background: linear-gradient(135deg, #ff6b6b, #ff8c42);
+      color: var(--bg);
+    }
+
+    .btn-linux {
+      background: linear-gradient(135deg, #1a1a2a, #25253a);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .btn-linux::before {
+      background: linear-gradient(135deg, #38bdf8, #06b6d4);
+    }
+
+    .btn-linux:hover {
+      background: linear-gradient(135deg, #38bdf8, #06b6d4);
+      color: var(--bg);
+    }
+
+    .store-badges {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .store-badge {
+      width: 140px;
+      padding: 12px 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      transition: all 0.3s ease;
+    }
+
+    .store-badge:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .info-text {
+      position: fixed;
+      bottom: 32px;
+      left: 24px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .info-text a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .fade-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, var(--bg) 100%);
+      pointer-events: none;
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+<body>
+  <div class="header">
+    <div class="logo">P</div>
+    <h1>Partículas</h1>
+  </div>
+
+  <main class="main">
+    <section class="section" id="intro">
+      <p class="subtitle">Experiencia interactiva de partículas</p>
+      <div class="download-buttons">
+        <button class="btn-download btn-mac" data-platform="mac">Descargar macOS</button>
+        <button class="btn-download btn-windows" data-platform="windows">Descargar Windows</button>
+        <button class="btn-download btn-linux" data-platform="linux">Descargar Linux</button>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2 style="font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 0.2em; margin-bottom: 32px; text-transform: uppercase;">Plataformas compatibles</h2>
+      <p style="color: var(--muted); font-size: 14px; max-width: 400px; margin: 0 auto;">La aplicación está disponible para los principales sistemas operativos. Haz clic en el botón de descarga correspondiente.</p>
+    </section>
+  </main>
+
+  <div class="store-badges">
+    <div class="store-badge">App Store</div>
+    <div class="store-badge">Google Play</div>
+  </div>
+
+  <div class="info-text">
+    Haz clic en los botones arriba o escanee el código QR para descargar
+  </div>
+
+  <script>
+    // Partículas de fondo animadas
+    (function initParticles() {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+
+      const COLORS = [
+        'rgba(0, 255, 136, 0.7)',
+        'rgba(56, 189, 248, 0.6)',
+        'rgba(255, 255, 255, 0.35)'
+      ];
+
+      const COUNT = Math.floor((width * height) / 6000);
+      const particles = [];
+      const mouse = { x: width / 2, y: height / 2, vx: 0, vy: 0 };
+
+      for (let i = 0; i < COUNT; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 4 + 2,
+          baseR: Math.random() * 4 + 2,
+          sx: (Math.random() - 0.5) * 0.3,
+          sy: (Math.random() - 0.5) * 0.3,
+          vx: 0,
+          vy: 0,
+          alpha: Math.random() * 0.5 + 0.2,
+          baseAlpha: Math.random() * 0.5 + 0.2,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)]
+        });
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      }
+      window.addEventListener('resize', resize);
+
+      function updateMouse(e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }
+      window.addEventListener('mousemove', updateMouse);
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const maxDist = 200;
+          const inRange = dist < maxDist;
+
+          if (inRange) {
+            const t = 1 - Math.min(dist / maxDist, 1);
+            const pull = t * t * 0.06;
+
+            p.vx = (p.vx + dx * pull) * 0.95;
+            p.vy = (p.vy + dy * pull) * 0.95;
+
+            p.alpha = p.baseAlpha + t * 0.5;
+            p.r = p.baseR + t * 3;
+          } else {
+            p.vx = (p.vx + dx * 0.0001) * 0.96;
+            p.vy = (p.vy + dy * 0.0001) * 0.96;
+
+            p.alpha += (p.baseAlpha - p.alpha) * 0.02;
+            p.r += (p.baseR - p.r) * 0.02;
+          }
+
+          p.x += p.sx + p.vx;
+          p.y += p.sy + p.vy;
+
+          if (p.x < -5) p.x = width + 5;
+          if (p.x > width + 5) p.x = -5;
+          if (p.y < -5) p.y = height + 5;
+          if (p.y > height + 5) p.y = -5;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          p.x += p.sx;
+          p.y += p.sy;
+          if (p.x < -5) p.x = width + 5;
+          if (p.x > width + 5) p.x = -5;
+          if (p.y < -5) p.y = height + 5;
+          if (p.y > height + 5) p.y = -5;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // Button interactions
+    const buttons = document.querySelectorAll('.btn-download');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const platform = btn.getAttribute('data-platform');
+        simulateDownload(platform);
+      });
+    });
+
+    function simulateDownload(platform) {
+      const texts = {
+        mac: 'Descargando versión macOS...',
+        windows: 'Descargando versión Windows...',
+        linux: 'Descargando versión Linux...'
+      };
+
+      const text = texts[platform] || 'Descargando...';
+      
+      // Create download animation
+      const btn = event.target;
+      const originalText = btn.textContent;
+      
+      btn.textContent = 'Descargando...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.textContent = 'Descargado';
+        btn.style.background = 'linear-gradient(135deg, #00cc6a, #00a859)';
+        
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.disabled = false;
+          btn.style.background = '';
+        }, 2000);
+      }, 1500);
+    }
+
+    // Scroll animations
+    const sections = document.querySelectorAll('.section');
+    const observerOptions = {
+      threshold: 0.3,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(section => observer.observe(section));
+
+    // Store badge hover
+    const storeBadges = document.querySelectorAll('.store-badge');
+    storeBadges.forEach(badge => {
+      badge.addEventListener('mouseenter', () => {
+        badge.style.transform = 'translateY(-4px)';
+      });
+      badge.addEventListener('mouseleave', () => {
+        badge.style.transform = 'translateY(0)';
+      });
+    });
+  </script>
+</body>
+</html>
